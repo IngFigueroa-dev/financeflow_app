@@ -1,24 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:financeflow_app/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_styles.dart';
 import '../../data/providers/auth_provider.dart';
+import '../../data/providers/locale_provider.dart';
 import '../../data/providers/theme_provider.dart';
 import '../widgets/app_drawer.dart';
 
-class ProfilePage extends StatefulWidget {
+class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
   @override
-  State<ProfilePage> createState() => _ProfilePageState();
-}
-
-class _ProfilePageState extends State<ProfilePage> {
-  @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final authProvider = Provider.of<AuthProvider>(context);
     final themeProvider = Provider.of<ThemeProvider>(context);
+    final localeProvider = Provider.of<LocaleProvider>(context);
     final isDark = themeProvider.isDarkMode;
     final user = authProvider.currentUser;
 
@@ -28,7 +27,7 @@ class _ProfilePageState extends State<ProfilePage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         title: Text(
-          'Perfil',
+          l10n.profile,
           style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.getTextPrimary(isDark)),
         ),
         iconTheme: IconThemeData(color: AppColors.getTextPrimary(isDark)),
@@ -39,7 +38,7 @@ class _ProfilePageState extends State<ProfilePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // User Profile Card
+            // ─── User Profile Card ───
             Container(
               padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
               decoration: AppStyles.getCardDecoration(isDark),
@@ -55,7 +54,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
                     child: CircleAvatar(
                       radius: 50,
-                      backgroundColor: AppColors.getPrimary(isDark).withOpacity(0.15),
+                      backgroundColor: AppColors.getPrimary(isDark).withValues(alpha: 0.15),
                       child: Text(
                         user?.name.isNotEmpty == true ? user!.name[0].toUpperCase() : 'U',
                         style: TextStyle(
@@ -86,12 +85,95 @@ class _ProfilePageState extends State<ProfilePage> {
                 ],
               ),
             ),
-            const SizedBox(height: 48),
+            const SizedBox(height: 28),
 
-            // Logout row button
+            // ─── Preferences Section ───
+            Text(
+              l10n.preferences,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppColors.getTextSecondary(isDark),
+                letterSpacing: 0.5,
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            Container(
+              decoration: AppStyles.getCardDecoration(isDark),
+              child: Column(
+                children: [
+                  // ── Theme toggle ──
+                  _buildSettingsTile(
+                    isDark: isDark,
+                    leading: Icon(
+                      isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+                      color: isDark ? Colors.amberAccent : Colors.indigo,
+                      size: 22,
+                    ),
+                    title: l10n.theme,
+                    subtitle: isDark ? l10n.darkMode : l10n.lightMode,
+                    trailing: Switch.adaptive(
+                      value: isDark,
+                      activeThumbColor: Colors.white,
+                      activeTrackColor: AppColors.getPrimary(isDark),
+                      onChanged: (_) => themeProvider.toggleTheme(),
+                    ),
+                  ),
+
+                  Divider(height: 1, color: isDark ? Colors.white10 : Colors.black12),
+
+                  // ── Language toggle ──
+                  _buildSettingsTile(
+                    isDark: isDark,
+                    leading: Icon(
+                      Icons.language_rounded,
+                      color: AppColors.getSecondary(isDark),
+                      size: 22,
+                    ),
+                    title: l10n.language,
+                    subtitle: localeProvider.isSpanish ? l10n.spanish : l10n.english,
+                    trailing: GestureDetector(
+                      onTap: () => localeProvider.toggleLocale(),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 250),
+                        curve: Curves.easeInOut,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: AppColors.getPrimary(isDark).withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: AppColors.getPrimary(isDark).withValues(alpha: 0.4),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              localeProvider.isSpanish ? '🇨🇴 ES' : '🇺🇸 EN',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.getPrimary(isDark),
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Icon(Icons.swap_horiz_rounded, size: 16, color: AppColors.getPrimary(isDark)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 36),
+
+            // ─── Logout Button ───
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.redAccent.withOpacity(0.1),
+                backgroundColor: Colors.redAccent.withValues(alpha: 0.1),
                 foregroundColor: Colors.redAccent,
                 side: const BorderSide(color: Colors.redAccent, width: 1),
                 padding: const EdgeInsets.symmetric(vertical: 16),
@@ -99,9 +181,9 @@ class _ProfilePageState extends State<ProfilePage> {
                 elevation: 0,
               ),
               icon: const Icon(Icons.logout_rounded, size: 20),
-              label: const Text(
-                'Cerrar sesión de la aplicación',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+              label: Text(
+                l10n.logout,
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
               ),
               onPressed: () async {
                 final confirm = await showDialog<bool>(
@@ -109,17 +191,17 @@ class _ProfilePageState extends State<ProfilePage> {
                   builder: (context) => AlertDialog(
                     backgroundColor: AppColors.getCardBg(isDark),
                     title: Text(
-                      'Cerrar sesión',
+                      l10n.logoutConfirm,
                       style: TextStyle(color: AppColors.getTextPrimary(isDark), fontWeight: FontWeight.bold),
                     ),
                     content: Text(
-                      '¿Estás seguro de que deseas cerrar tu sesión en FinanceFlow?',
+                      l10n.logoutConfirmDesc,
                       style: TextStyle(color: AppColors.getTextSecondary(isDark)),
                     ),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(context, false),
-                        child: const Text('Cancelar', style: TextStyle(color: Colors.grey)),
+                        child: Text(l10n.cancel, style: const TextStyle(color: Colors.grey)),
                       ),
                       ElevatedButton(
                         style: ElevatedButton.styleFrom(
@@ -128,7 +210,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                         ),
                         onPressed: () => Navigator.pop(context, true),
-                        child: const Text('Cerrar sesión'),
+                        child: Text(l10n.logout),
                       ),
                     ],
                   ),
@@ -146,6 +228,55 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildSettingsTile({
+    required bool isDark,
+    required Widget leading,
+    required String title,
+    required String subtitle,
+    required Widget trailing,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.04),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: leading,
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? Colors.white : Colors.black87,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: isDark ? Colors.white38 : Colors.black38,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          trailing,
+        ],
       ),
     );
   }

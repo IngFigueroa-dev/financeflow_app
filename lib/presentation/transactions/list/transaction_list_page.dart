@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:financeflow_app/l10n/app_localizations.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/providers/auth_provider.dart';
@@ -43,35 +44,39 @@ class _TransactionListPageState extends State<TransactionListPage> {
   void _confirmDelete(String id) async {
     final themeProvider = Provider.of<ThemeProvider>(context, listen: false);
     final isDark = themeProvider.isDarkMode;
+    final l10n = AppLocalizations.of(context)!;
 
     final confirm = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.getCardBg(isDark),
-        title: Text(
-          'Eliminar movimiento',
-          style: TextStyle(color: AppColors.getTextPrimary(isDark), fontWeight: FontWeight.bold),
-        ),
-        content: Text(
-          '¿Estás seguro de que deseas borrar este registro? Se eliminará de la base de datos de forma permanente.',
-          style: TextStyle(color: AppColors.getTextSecondary(isDark)),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar', style: TextStyle(color: Colors.grey)),
+      builder: (context) {
+        final dlgL10n = AppLocalizations.of(context)!;
+        return AlertDialog(
+          backgroundColor: AppColors.getCardBg(isDark),
+          title: Text(
+            dlgL10n.deleteConfirm,
+            style: TextStyle(color: AppColors.getTextPrimary(isDark), fontWeight: FontWeight.bold),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          content: Text(
+            dlgL10n.deleteConfirmDesc,
+            style: TextStyle(color: AppColors.getTextSecondary(isDark)),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(dlgL10n.cancel, style: const TextStyle(color: Colors.grey)),
             ),
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Eliminar'),
-          ),
-        ],
-      ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.redAccent,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(dlgL10n.delete),
+            ),
+          ],
+        );
+      },
     );
 
     if (confirm == true) {
@@ -80,8 +85,8 @@ class _TransactionListPageState extends State<TransactionListPage> {
         await Provider.of<TransactionProvider>(context, listen: false).deleteTransaction(id);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Movimiento eliminado correctamente.'),
+            SnackBar(
+              content: Text(l10n.movementDeleted),
               backgroundColor: Colors.green,
             ),
           );
@@ -90,7 +95,7 @@ class _TransactionListPageState extends State<TransactionListPage> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Error al eliminar: ${e.toString()}'),
+              content: Text('${l10n.errorDeleting}: ${e.toString()}'),
               backgroundColor: Colors.redAccent,
             ),
           );
@@ -101,6 +106,7 @@ class _TransactionListPageState extends State<TransactionListPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final authProvider = Provider.of<AuthProvider>(context);
     final txProvider = Provider.of<TransactionProvider>(context);
     final themeProvider = Provider.of<ThemeProvider>(context);
@@ -116,7 +122,7 @@ class _TransactionListPageState extends State<TransactionListPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         title: Text(
-          'Movimientos',
+          l10n.allTransactions,
           style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.getTextPrimary(isDark)),
         ),
         leading: Navigator.canPop(context)
@@ -143,15 +149,15 @@ class _TransactionListPageState extends State<TransactionListPage> {
         color: AppColors.getPrimary(isDark),
         child: Column(
           children: [
-            // Search Bar Area
+            // Search Bar
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: TextFormField(
                 controller: _searchController,
                 style: TextStyle(color: AppColors.getTextPrimary(isDark)),
                 decoration: InputDecoration(
-                  hintText: 'Buscar por nombre o categoría...',
-                  hintStyle: TextStyle(color: AppColors.getTextSecondary(isDark).withOpacity(0.5)),
+                  hintText: l10n.searchTransactions,
+                  hintStyle: TextStyle(color: AppColors.getTextSecondary(isDark).withValues(alpha: 0.5)),
                   prefixIcon: Icon(Icons.search_rounded, color: isDark ? Colors.white54 : Colors.black45),
                   suffixIcon: _searchController.text.isNotEmpty
                       ? IconButton(
@@ -182,13 +188,13 @@ class _TransactionListPageState extends State<TransactionListPage> {
               ),
             ),
 
-            // Horizontal Filter Chips Area
+            // Filter Chips
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               child: Row(
                 children: [
                   _buildFilterChip(
-                    label: 'Todos',
+                    label: l10n.filterAll,
                     filterType: TransactionFilterType.all,
                     activeFilter: txProvider.activeFilter,
                     onPressed: () => txProvider.setFilter(TransactionFilterType.all),
@@ -196,7 +202,7 @@ class _TransactionListPageState extends State<TransactionListPage> {
                   ),
                   const SizedBox(width: 10),
                   _buildFilterChip(
-                    label: 'Ingresos',
+                    label: l10n.filterIncome,
                     filterType: TransactionFilterType.income,
                     activeFilter: txProvider.activeFilter,
                     onPressed: () => txProvider.setFilter(TransactionFilterType.income),
@@ -205,7 +211,7 @@ class _TransactionListPageState extends State<TransactionListPage> {
                   ),
                   const SizedBox(width: 10),
                   _buildFilterChip(
-                    label: 'Gastos',
+                    label: l10n.filterExpense,
                     filterType: TransactionFilterType.expense,
                     activeFilter: txProvider.activeFilter,
                     onPressed: () => txProvider.setFilter(TransactionFilterType.expense),
@@ -216,7 +222,7 @@ class _TransactionListPageState extends State<TransactionListPage> {
               ),
             ),
 
-            // Transactions list view
+            // Transactions list
             Expanded(
               child: txProvider.isLoading && txProvider.allTransactions.isEmpty
                   ? Center(
@@ -225,8 +231,8 @@ class _TransactionListPageState extends State<TransactionListPage> {
                   : filteredTxs.isEmpty
                       ? EmptyState(
                           message: txProvider.searchQuery.isNotEmpty
-                              ? 'No se encontraron movimientos que coincidan con la búsqueda.'
-                              : 'No existen registros en esta categoría aún.',
+                              ? l10n.noResultsDesc
+                              : l10n.noRecordsInCategory,
                         )
                       : ListView.builder(
                           physics: const AlwaysScrollableScrollPhysics(),
@@ -270,10 +276,12 @@ class _TransactionListPageState extends State<TransactionListPage> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: isSelected ? activeColor.withOpacity(0.15) : AppColors.getCardBg(isDark),
+            color: isSelected ? activeColor.withValues(alpha: 0.15) : AppColors.getCardBg(isDark),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: isSelected ? activeColor.withOpacity(0.5) : (isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.05)),
+              color: isSelected
+                  ? activeColor.withValues(alpha: 0.5)
+                  : (isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.05)),
               width: 1,
             ),
           ),

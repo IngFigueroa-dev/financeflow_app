@@ -18,7 +18,7 @@ class AppTheme {
         secondary: AppColors.darkSecondary,
         surface: AppColors.darkCardBg,
         onSurface: AppColors.darkTextPrimary,
-        background: AppColors.darkScaffoldBg,
+        surfaceContainerLowest: AppColors.darkScaffoldBg,
       ),
       appBarTheme: const AppBarTheme(
         backgroundColor: Colors.transparent,
@@ -50,7 +50,7 @@ class AppTheme {
         secondary: AppColors.lightSecondary,
         surface: AppColors.lightCardBg,
         onSurface: AppColors.lightTextPrimary,
-        background: AppColors.lightScaffoldBg,
+        surfaceContainerLowest: AppColors.lightScaffoldBg,
       ),
       appBarTheme: const AppBarTheme(
         backgroundColor: Colors.transparent,

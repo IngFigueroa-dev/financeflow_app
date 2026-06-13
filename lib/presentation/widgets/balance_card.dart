@@ -47,7 +47,7 @@ class BalanceCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF4F46E5).withOpacity(isDark ? 0.25 : 0.2),
+            color: const Color(0xFF4F46E5).withValues(alpha: isDark ? 0.25 : 0.2),
             blurRadius: 24,
             offset: const Offset(0, 8),
           ),
@@ -61,7 +61,7 @@ class BalanceCard extends StatelessWidget {
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w800,
-              color: Colors.white.withOpacity(0.6),
+              color: Colors.white.withValues(alpha: 0.6),
               letterSpacing: 2.0,
             ),
           ),
@@ -83,10 +83,10 @@ class BalanceCard extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.08),
+                    color: Colors.white.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: Colors.greenAccent.withOpacity(0.2),
+                      color: Colors.greenAccent.withValues(alpha: 0.2),
                       width: 1,
                     ),
                   ),
@@ -95,7 +95,7 @@ class BalanceCard extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: Colors.greenAccent.withOpacity(0.15),
+                          color: Colors.greenAccent.withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
@@ -113,7 +113,7 @@ class BalanceCard extends StatelessWidget {
                               'Ingresos',
                               style: TextStyle(
                                 fontSize: 11,
-                                color: Colors.white.withOpacity(0.6),
+                                color: Colors.white.withValues(alpha: 0.6),
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -139,10 +139,10 @@ class BalanceCard extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.08),
+                    color: Colors.white.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: Colors.redAccent.withOpacity(0.2),
+                      color: Colors.redAccent.withValues(alpha: 0.2),
                       width: 1,
                     ),
                   ),
@@ -151,7 +151,7 @@ class BalanceCard extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: Colors.redAccent.withOpacity(0.15),
+                          color: Colors.redAccent.withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
@@ -169,7 +169,7 @@ class BalanceCard extends StatelessWidget {
                               'Gastos',
                               style: TextStyle(
                                 fontSize: 11,
-                                color: Colors.white.withOpacity(0.6),
+                                color: Colors.white.withValues(alpha: 0.6),
                               ),
                             ),
                             const SizedBox(height: 2),

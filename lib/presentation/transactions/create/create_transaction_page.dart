@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'package:financeflow_app/l10n/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_styles.dart';
 import '../../../data/models/transaction_model.dart';
@@ -22,7 +23,7 @@ class _CreateTransactionPageState extends State<CreateTransactionPage> {
   final _descriptionController = TextEditingController();
   final _customCategoryController = TextEditingController();
 
-  String _type = 'expense'; // 'income' or 'expense'
+  String _type = 'expense';
   String _selectedCategory = '';
   bool _isEditMode = false;
   TransactionModel? _editingTransaction;
@@ -34,7 +35,7 @@ class _CreateTransactionPageState extends State<CreateTransactionPage> {
     'Inversiones',
     'Ahorros',
     'Regalo',
-    'Otros Ingresos'
+    'Otros Ingresos',
   ];
 
   final List<String> _expenseCategories = [
@@ -44,20 +45,19 @@ class _CreateTransactionPageState extends State<CreateTransactionPage> {
     'Salud',
     'Entretenimiento',
     'Ropa',
-    'Otros Gastos'
+    'Otros Gastos',
   ];
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Load arguments if preloaded for editing
     final tx = ModalRoute.of(context)?.settings.arguments as TransactionModel?;
     if (tx != null && _editingTransaction == null) {
       _isEditMode = true;
       _editingTransaction = tx;
       _titleController.text = tx.title;
-      _amountController.text = tx.amount % 1 == 0 
-          ? tx.amount.toInt().toString() 
+      _amountController.text = tx.amount % 1 == 0
+          ? tx.amount.toInt().toString()
           : tx.amount.toString();
       _descriptionController.text = tx.description;
       _type = tx.type;
@@ -170,6 +170,7 @@ class _CreateTransactionPageState extends State<CreateTransactionPage> {
   void _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
+    final l10n = AppLocalizations.of(context)!;
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final txProvider = Provider.of<TransactionProvider>(context, listen: false);
     final isDark = Provider.of<ThemeProvider>(context, listen: false).isDarkMode;
@@ -213,7 +214,7 @@ class _CreateTransactionPageState extends State<CreateTransactionPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(_isEditMode ? 'Movimiento actualizado correctamente.' : 'Movimiento creado correctamente.'),
+            content: Text(_isEditMode ? l10n.movementUpdated : l10n.movementCreated),
             backgroundColor: Colors.green,
           ),
         );
@@ -223,20 +224,26 @@ class _CreateTransactionPageState extends State<CreateTransactionPage> {
       if (mounted) {
         showDialog(
           context: context,
-          builder: (context) => AlertDialog(
-            backgroundColor: AppColors.getCardBg(isDark),
-            title: Text('Error', style: TextStyle(color: AppColors.getTextPrimary(isDark), fontWeight: FontWeight.bold)),
-            content: Text(
-              e.toString().replaceAll('Exception:', '').trim(),
-              style: TextStyle(color: AppColors.getTextSecondary(isDark)),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text('Aceptar', style: TextStyle(color: AppColors.getSecondary(isDark))),
-              )
-            ],
-          ),
+          builder: (context) {
+            final dlgL10n = AppLocalizations.of(context)!;
+            return AlertDialog(
+              backgroundColor: AppColors.getCardBg(isDark),
+              title: Text(
+                dlgL10n.error,
+                style: TextStyle(color: AppColors.getTextPrimary(isDark), fontWeight: FontWeight.bold),
+              ),
+              content: Text(
+                e.toString().replaceAll('Exception:', '').trim(),
+                style: TextStyle(color: AppColors.getTextSecondary(isDark)),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(dlgL10n.accept, style: TextStyle(color: AppColors.getSecondary(isDark))),
+                ),
+              ],
+            );
+          },
         );
       }
     }
@@ -244,6 +251,7 @@ class _CreateTransactionPageState extends State<CreateTransactionPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final txProvider = Provider.of<TransactionProvider>(context);
     final themeProvider = Provider.of<ThemeProvider>(context);
     final isDark = themeProvider.isDarkMode;
@@ -255,7 +263,7 @@ class _CreateTransactionPageState extends State<CreateTransactionPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         title: Text(
-          _isEditMode ? 'Editar Movimiento' : 'Crear Movimiento',
+          _isEditMode ? l10n.editMovement : l10n.createMovement,
           style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.getTextPrimary(isDark)),
         ),
         leading: IconButton(
@@ -285,12 +293,12 @@ class _CreateTransactionPageState extends State<CreateTransactionPage> {
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             decoration: BoxDecoration(
                               color: _type == 'income'
-                                  ? Colors.greenAccent.withOpacity(0.15)
+                                  ? Colors.greenAccent.withValues(alpha: 0.15)
                                   : AppColors.getCardBg(isDark),
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(
                                 color: _type == 'income'
-                                    ? Colors.greenAccent.withOpacity(0.6)
+                                    ? Colors.greenAccent.withValues(alpha: 0.6)
                                     : (isDark ? Colors.white10 : Colors.black12),
                                 width: 1.5,
                               ),
@@ -300,14 +308,18 @@ class _CreateTransactionPageState extends State<CreateTransactionPage> {
                               children: [
                                 Icon(
                                   Icons.arrow_downward_rounded,
-                                  color: _type == 'income' ? Colors.greenAccent : (isDark ? Colors.grey[400] : Colors.grey[600]),
+                                  color: _type == 'income'
+                                      ? Colors.greenAccent
+                                      : (isDark ? Colors.grey[400] : Colors.grey[600]),
                                   size: 20,
                                 ),
                                 const SizedBox(width: 8),
                                 Text(
-                                  'Ingreso',
+                                  l10n.income,
                                   style: TextStyle(
-                                    color: _type == 'income' ? Colors.greenAccent : (isDark ? Colors.grey[400] : Colors.grey[600]),
+                                    color: _type == 'income'
+                                        ? Colors.greenAccent
+                                        : (isDark ? Colors.grey[400] : Colors.grey[600]),
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16,
                                   ),
@@ -325,12 +337,12 @@ class _CreateTransactionPageState extends State<CreateTransactionPage> {
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             decoration: BoxDecoration(
                               color: _type == 'expense'
-                                  ? Colors.redAccent.withOpacity(0.15)
+                                  ? Colors.redAccent.withValues(alpha: 0.15)
                                   : AppColors.getCardBg(isDark),
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(
                                 color: _type == 'expense'
-                                    ? Colors.redAccent.withOpacity(0.6)
+                                    ? Colors.redAccent.withValues(alpha: 0.6)
                                     : (isDark ? Colors.white10 : Colors.black12),
                                 width: 1.5,
                               ),
@@ -340,14 +352,18 @@ class _CreateTransactionPageState extends State<CreateTransactionPage> {
                               children: [
                                 Icon(
                                   Icons.arrow_upward_rounded,
-                                  color: _type == 'expense' ? Colors.redAccent : (isDark ? Colors.grey[400] : Colors.grey[600]),
+                                  color: _type == 'expense'
+                                      ? Colors.redAccent
+                                      : (isDark ? Colors.grey[400] : Colors.grey[600]),
                                   size: 20,
                                 ),
                                 const SizedBox(width: 8),
                                 Text(
-                                  'Gasto',
+                                  l10n.expense,
                                   style: TextStyle(
-                                    color: _type == 'expense' ? Colors.redAccent : (isDark ? Colors.grey[400] : Colors.grey[600]),
+                                    color: _type == 'expense'
+                                        ? Colors.redAccent
+                                        : (isDark ? Colors.grey[400] : Colors.grey[600]),
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16,
                                   ),
@@ -366,17 +382,13 @@ class _CreateTransactionPageState extends State<CreateTransactionPage> {
                     controller: _titleController,
                     style: TextStyle(color: AppColors.getTextPrimary(isDark)),
                     decoration: AppStyles.getFieldDecoration(
-                      labelText: 'Nombre / Concepto',
+                      labelText: l10n.concept,
                       isDark: isDark,
                       prefixIcon: Icon(Icons.edit_note_rounded, color: isDark ? Colors.white54 : Colors.black45),
                     ),
                     validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Ingresa un concepto';
-                      }
-                      if (value.trim().length < 3) {
-                        return 'Debe tener al menos 3 caracteres';
-                      }
+                      if (value == null || value.trim().isEmpty) return l10n.conceptRequired;
+                      if (value.trim().length < 3) return l10n.conceptMin;
                       return null;
                     },
                   ),
@@ -388,18 +400,14 @@ class _CreateTransactionPageState extends State<CreateTransactionPage> {
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     style: TextStyle(color: AppColors.getTextPrimary(isDark)),
                     decoration: AppStyles.getFieldDecoration(
-                      labelText: 'Valor / Monto (\$)',
+                      labelText: l10n.amount,
                       isDark: isDark,
                       prefixIcon: Icon(Icons.attach_money_rounded, color: isDark ? Colors.white54 : Colors.black45),
                     ),
                     validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Ingresa un valor';
-                      }
+                      if (value == null || value.isEmpty) return l10n.amountRequired;
                       final val = double.tryParse(value);
-                      if (val == null || val <= 0) {
-                        return 'Ingresa un monto válido mayor a 0';
-                      }
+                      if (val == null || val <= 0) return l10n.amountInvalid;
                       return null;
                     },
                   ),
@@ -411,7 +419,7 @@ class _CreateTransactionPageState extends State<CreateTransactionPage> {
                     dropdownColor: AppColors.getCardBg(isDark),
                     style: TextStyle(color: AppColors.getTextPrimary(isDark)),
                     decoration: AppStyles.getFieldDecoration(
-                      labelText: 'Categoría',
+                      labelText: l10n.category,
                       isDark: isDark,
                       prefixIcon: Icon(Icons.category_outlined, color: isDark ? Colors.white54 : Colors.black45),
                     ),
@@ -436,13 +444,13 @@ class _CreateTransactionPageState extends State<CreateTransactionPage> {
                       controller: _customCategoryController,
                       style: TextStyle(color: AppColors.getTextPrimary(isDark)),
                       decoration: AppStyles.getFieldDecoration(
-                        labelText: 'Especificar categoría personalizada',
+                        labelText: l10n.customCategory,
                         isDark: isDark,
                         prefixIcon: Icon(Icons.edit_attributes_outlined, color: isDark ? Colors.white54 : Colors.black45),
                       ),
                       validator: (value) {
                         if (_showCustomCategory && (value == null || value.trim().isEmpty)) {
-                          return 'Escribe el nombre de la categoría';
+                          return l10n.categoryRequired;
                         }
                         return null;
                       },
@@ -456,7 +464,7 @@ class _CreateTransactionPageState extends State<CreateTransactionPage> {
                     maxLines: 3,
                     style: TextStyle(color: AppColors.getTextPrimary(isDark)),
                     decoration: AppStyles.getFieldDecoration(
-                      labelText: 'Descripción (Opcional)',
+                      labelText: l10n.description,
                       isDark: isDark,
                       prefixIcon: Icon(Icons.description_outlined, color: isDark ? Colors.white54 : Colors.black45),
                     ),
@@ -470,7 +478,9 @@ class _CreateTransactionPageState extends State<CreateTransactionPage> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
                       decoration: BoxDecoration(
-                        color: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.03),
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.05)
+                            : Colors.black.withValues(alpha: 0.03),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: isDark ? Colors.white10 : Colors.black12),
                       ),
@@ -483,7 +493,7 @@ class _CreateTransactionPageState extends State<CreateTransactionPage> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Fecha y hora del movimiento',
+                                  l10n.dateTime,
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: AppColors.getTextSecondary(isDark),
@@ -530,7 +540,7 @@ class _CreateTransactionPageState extends State<CreateTransactionPage> {
                             ),
                           )
                         : Text(
-                            _isEditMode ? 'Actualizar registro' : 'Guardar movimiento',
+                            _isEditMode ? l10n.update : l10n.save,
                             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                           ),
                   ),

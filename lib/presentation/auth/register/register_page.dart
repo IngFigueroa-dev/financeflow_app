@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:financeflow_app/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_styles.dart';
 import '../../../data/providers/auth_provider.dart';
+import '../../../data/providers/locale_provider.dart';
 import '../../../data/providers/theme_provider.dart';
 
 class RegisterPage extends StatefulWidget {
@@ -44,6 +46,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
       if (mounted) {
         final isDark = Provider.of<ThemeProvider>(context, listen: false).isDarkMode;
+        final l10n = AppLocalizations.of(context)!;
         showDialog(
           context: context,
           barrierDismissible: false,
@@ -64,7 +67,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   Navigator.pop(context); // Go back to login page
                 },
                 child: Text(
-                  'Continuar',
+                  l10n.understood,
                   style: TextStyle(color: AppColors.getSecondary(isDark), fontWeight: FontWeight.bold),
                 ),
               )
@@ -90,7 +93,7 @@ class _RegisterPageState extends State<RegisterPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: Text('Entendido', style: TextStyle(color: AppColors.getSecondary(isDark))),
+                child: Text(AppLocalizations.of(context)!.understood, style: TextStyle(color: AppColors.getSecondary(isDark))),
               )
             ],
           ),
@@ -101,8 +104,10 @@ class _RegisterPageState extends State<RegisterPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final authProvider = Provider.of<AuthProvider>(context);
     final themeProvider = Provider.of<ThemeProvider>(context);
+    final localeProvider = Provider.of<LocaleProvider>(context);
     final isDark = themeProvider.isDarkMode;
 
     return Scaffold(
@@ -115,14 +120,33 @@ class _RegisterPageState extends State<RegisterPage> {
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
+          // Language toggle
+          GestureDetector(
+            onTap: () => localeProvider.toggleLocale(),
+            child: Container(
+              margin: const EdgeInsets.only(right: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.getPrimary(isDark).withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                localeProvider.isSpanish ? '🇨🇴 ES' : '🇺🇸 EN',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.getPrimary(isDark),
+                ),
+              ),
+            ),
+          ),
+          // Theme toggle
           IconButton(
             icon: Icon(
               isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
               color: isDark ? Colors.amberAccent : Colors.indigo,
             ),
-            onPressed: () {
-              themeProvider.toggleTheme();
-            },
+            onPressed: () => themeProvider.toggleTheme(),
           ),
         ],
       ),
@@ -142,7 +166,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'Crear Cuenta',
+                      l10n.registerTitle,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 30,
@@ -167,16 +191,16 @@ class _RegisterPageState extends State<RegisterPage> {
                       controller: _nameController,
                       style: TextStyle(color: AppColors.getTextPrimary(isDark)),
                       decoration: AppStyles.getFieldDecoration(
-                        labelText: 'Nombre completo',
+                        labelText: l10n.name,
                         isDark: isDark,
                         prefixIcon: Icon(Icons.person_outline, color: isDark ? Colors.white54 : Colors.black45),
                       ),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
-                          return 'Ingresa tu nombre completo';
+                          return l10n.nameRequired;
                         }
                         if (value.length < 3) {
-                          return 'El nombre debe tener al menos 3 caracteres';
+                          return l10n.nameMin;
                         }
                         return null;
                       },
@@ -189,16 +213,16 @@ class _RegisterPageState extends State<RegisterPage> {
                       keyboardType: TextInputType.emailAddress,
                       style: TextStyle(color: AppColors.getTextPrimary(isDark)),
                       decoration: AppStyles.getFieldDecoration(
-                        labelText: 'Correo electrónico',
+                        labelText: l10n.email,
                         isDark: isDark,
                         prefixIcon: Icon(Icons.email_outlined, color: isDark ? Colors.white54 : Colors.black45),
                       ),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Ingresa tu correo electrónico';
+                          return l10n.emailRequired;
                         }
                         if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
-                          return 'Ingresa un correo electrónico válido';
+                          return l10n.emailInvalid;
                         }
                         return null;
                       },
@@ -211,7 +235,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       obscureText: _obscurePassword,
                       style: TextStyle(color: AppColors.getTextPrimary(isDark)),
                       decoration: AppStyles.getFieldDecoration(
-                        labelText: 'Contraseña',
+                        labelText: l10n.password,
                         isDark: isDark,
                         prefixIcon: Icon(Icons.lock_outlined, color: isDark ? Colors.white54 : Colors.black45),
                         suffixIcon: IconButton(
@@ -228,10 +252,10 @@ class _RegisterPageState extends State<RegisterPage> {
                       ),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Ingresa una contraseña';
+                          return l10n.passwordRequired;
                         }
                         if (value.length < 6) {
-                          return 'La contraseña debe tener al menos 6 caracteres';
+                          return l10n.passwordMin;
                         }
                         return null;
                       },
@@ -244,7 +268,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       obscureText: _obscureConfirmPassword,
                       style: TextStyle(color: AppColors.getTextPrimary(isDark)),
                       decoration: AppStyles.getFieldDecoration(
-                        labelText: 'Confirmar contraseña',
+                        labelText: l10n.confirmPassword,
                         isDark: isDark,
                         prefixIcon: Icon(Icons.lock_reset_outlined, color: isDark ? Colors.white54 : Colors.black45),
                         suffixIcon: IconButton(
@@ -261,10 +285,10 @@ class _RegisterPageState extends State<RegisterPage> {
                       ),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Confirma tu contraseña';
+                          return l10n.passwordRequired;
                         }
                         if (value != _passwordController.text) {
-                          return 'Las contraseñas no coinciden';
+                          return l10n.passwordMismatch;
                         }
                         return null;
                       },
@@ -292,12 +316,33 @@ class _RegisterPageState extends State<RegisterPage> {
                                 valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                               ),
                             )
-                          : const Text(
-                              'Registrarse',
-                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                          : Text(
+                              l10n.registerButton,
+                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                             ),
                     ),
                     const SizedBox(height: 24),
+
+                    // Login Link
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          l10n.haveAccount,
+                          style: TextStyle(color: AppColors.getTextSecondary(isDark)),
+                        ),
+                        GestureDetector(
+                          onTap: () => Navigator.pop(context),
+                          child: Text(
+                            l10n.signIn,
+                            style: TextStyle(
+                              color: AppColors.getSecondary(isDark),
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),

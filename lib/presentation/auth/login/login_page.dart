@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:financeflow_app/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_styles.dart';
 import '../../../data/providers/auth_provider.dart';
+import '../../../data/providers/locale_provider.dart';
 import '../../../data/providers/theme_provider.dart';
 
 class LoginPage extends StatefulWidget {
@@ -75,8 +77,10 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final authProvider = Provider.of<AuthProvider>(context);
     final themeProvider = Provider.of<ThemeProvider>(context);
+    final localeProvider = Provider.of<LocaleProvider>(context);
     final isDark = themeProvider.isDarkMode;
 
     return Scaffold(
@@ -85,14 +89,33 @@ class _LoginPageState extends State<LoginPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
+          // Language toggle
+          GestureDetector(
+            onTap: () => localeProvider.toggleLocale(),
+            child: Container(
+              margin: const EdgeInsets.only(right: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.getPrimary(isDark).withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                localeProvider.isSpanish ? '🇨🇴 ES' : '🇺🇸 EN',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.getPrimary(isDark),
+                ),
+              ),
+            ),
+          ),
+          // Theme toggle
           IconButton(
             icon: Icon(
               isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
               color: isDark ? Colors.amberAccent : Colors.indigo,
             ),
-            onPressed: () {
-              themeProvider.toggleTheme();
-            },
+            onPressed: () => themeProvider.toggleTheme(),
           ),
         ],
       ),
@@ -120,7 +143,7 @@ class _LoginPageState extends State<LoginPage> {
                     const SizedBox(height: 16),
                     // Title
                     Text(
-                      'FinanceFlow',
+                      l10n.appTitle,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 32,
@@ -131,7 +154,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Gestiona tus finanzas de forma inteligente',
+                      l10n.appTagline,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 14,
@@ -139,23 +162,22 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                     const SizedBox(height: 48),
-
                     // Email Field
                     TextFormField(
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
                       style: TextStyle(color: AppColors.getTextPrimary(isDark)),
                       decoration: AppStyles.getFieldDecoration(
-                        labelText: 'Correo electrónico',
+                        labelText: l10n.email,
                         isDark: isDark,
                         prefixIcon: Icon(Icons.email_outlined, color: isDark ? Colors.white54 : Colors.black45),
                       ),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Ingresa tu correo electrónico';
+                          return l10n.emailRequired;
                         }
                         if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
-                          return 'Ingresa un correo electrónico válido';
+                          return l10n.emailInvalid;
                         }
                         return null;
                       },
@@ -168,7 +190,7 @@ class _LoginPageState extends State<LoginPage> {
                       obscureText: _obscurePassword,
                       style: TextStyle(color: AppColors.getTextPrimary(isDark)),
                       decoration: AppStyles.getFieldDecoration(
-                        labelText: 'Contraseña',
+                        labelText: l10n.password,
                         isDark: isDark,
                         prefixIcon: Icon(Icons.lock_outlined, color: isDark ? Colors.white54 : Colors.black45),
                         suffixIcon: IconButton(
@@ -185,10 +207,10 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Ingresa tu contraseña';
+                          return l10n.passwordRequired;
                         }
                         if (value.length < 6) {
-                          return 'La contraseña debe tener al menos 6 caracteres';
+                          return l10n.passwordMin;
                         }
                         return null;
                       },
@@ -216,9 +238,9 @@ class _LoginPageState extends State<LoginPage> {
                                 valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                               ),
                             )
-                          : const Text(
-                              'Iniciar Sesión',
-                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                          : Text(
+                              l10n.loginButton,
+                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                             ),
                     ),
                     const SizedBox(height: 24),
@@ -228,7 +250,7 @@ class _LoginPageState extends State<LoginPage> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          '¿No tienes cuenta? ',
+                          l10n.noAccount,
                           style: TextStyle(color: AppColors.getTextSecondary(isDark)),
                         ),
                         GestureDetector(
@@ -236,7 +258,7 @@ class _LoginPageState extends State<LoginPage> {
                             Navigator.pushNamed(context, AppRouter.register);
                           },
                           child: Text(
-                            'Regístrate',
+                            l10n.signUp,
                             style: TextStyle(
                               color: AppColors.getSecondary(isDark),
                               fontWeight: FontWeight.bold,

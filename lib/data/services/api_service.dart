@@ -1,10 +1,15 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:flutter/foundation.dart';
 import '../../core/constants/app_constants.dart';
 import '../models/user_model.dart';
 import '../models/transaction_model.dart';
+import 'database_helper.dart';
 
 class ApiService {
+  final DatabaseHelper _dbHelper = DatabaseHelper();
+
+  //define los encabezados HTTP
   Map<String, String> get _headers => {
         'Content-Type': 'application/json',
       };
@@ -15,7 +20,7 @@ class ApiService {
   Future<UserModel> registerUser(UserModel user) async {
     const baseUrl = AppConstants.mockApiUrl;
     final checkUri = Uri.parse('$baseUrl/users');
-    print('[ApiService] GET check email -> $checkUri');
+    debugPrint('[ApiService] GET check email -> $checkUri');
     try {
       final responseCheck = await http.get(checkUri, headers: _headers);
       if (responseCheck.statusCode == 200) {
@@ -32,7 +37,7 @@ class ApiService {
     }
 
     final uri = Uri.parse('$baseUrl/users');
-    print('[ApiService] POST register user -> $uri');
+    debugPrint('[ApiService] POST register user -> $uri');
     final response = await http.post(
       uri,
       headers: _headers,
@@ -50,7 +55,7 @@ class ApiService {
   Future<UserModel> loginUser(String email, String password) async {
     const baseUrl = AppConstants.mockApiUrl;
     final uri = Uri.parse('$baseUrl/users');
-    print('[ApiService] GET login user -> $uri');
+    debugPrint('[ApiService] GET login user -> $uri');
     
     final response = await http.get(uri, headers: _headers);
     if (response.statusCode == 200) {
@@ -70,71 +75,27 @@ class ApiService {
 
   // --- RECURSO TRANSACCIONES ---
 
-  // Obtener la lista completa de movimientos
+  // Obtener la lista completa de movimientos desde la base de datos local SQLite
   Future<List<TransactionModel>> getTransactions() async {
-    const baseUrl = AppConstants.mockApiUrl;
-    final uri = Uri.parse('$baseUrl/transactions');
-    print('[ApiService] GET transactions -> $uri');
-
-    final response = await http.get(uri, headers: _headers);
-    if (response.statusCode == 200) {
-      final List<dynamic> listJson = jsonDecode(response.body);
-      return listJson.map((item) => TransactionModel.fromJson(item)).toList();
-    } else {
-      throw Exception('Error al obtener movimientos: ${response.statusCode}');
-    }
+    debugPrint('[ApiService] GET transactions from SQLite');
+    return await _dbHelper.getTransactions();
   }
 
-  // Crear un nuevo movimiento
+  // Crear un nuevo movimiento en la base de datos local SQLite
   Future<TransactionModel> createTransaction(TransactionModel transaction) async {
-    const baseUrl = AppConstants.mockApiUrl;
-    final uri = Uri.parse('$baseUrl/transactions');
-    print('[ApiService] POST create transaction -> $uri');
-
-    final response = await http.post(
-      uri,
-      headers: _headers,
-      body: jsonEncode(transaction.toJson()),
-    );
-
-    if (response.statusCode == 201) {
-      return TransactionModel.fromJson(jsonDecode(response.body));
-    } else {
-      throw Exception('Error al crear movimiento: ${response.statusCode}');
-    }
+    debugPrint('[ApiService] POST create transaction in SQLite: ${transaction.title}');
+    return await _dbHelper.insertTransaction(transaction);
   }
 
-  // Actualizar un movimiento existente
+  // Actualizar un movimiento existente en la base de datos local SQLite
   Future<TransactionModel> updateTransaction(TransactionModel transaction) async {
-    if (transaction.id == null) {
-      throw Exception('El ID del movimiento es necesario para actualizar.');
-    }
-    const baseUrl = AppConstants.mockApiUrl;
-    final uri = Uri.parse('$baseUrl/transactions/${transaction.id}');
-    print('[ApiService] PUT update transaction -> $uri');
-
-    final response = await http.put(
-      uri,
-      headers: _headers,
-      body: jsonEncode(transaction.toJson()),
-    );
-
-    if (response.statusCode == 200) {
-      return TransactionModel.fromJson(jsonDecode(response.body));
-    } else {
-      throw Exception('Error al actualizar movimiento: ${response.statusCode}');
-    }
+    debugPrint('[ApiService] PUT update transaction in SQLite: ${transaction.id}');
+    return await _dbHelper.updateTransaction(transaction);
   }
 
-  // Eliminar un movimiento
+  // Eliminar un movimiento de la base de datos local SQLite
   Future<void> deleteTransaction(String id) async {
-    const baseUrl = AppConstants.mockApiUrl;
-    final uri = Uri.parse('$baseUrl/transactions/$id');
-    print('[ApiService] DELETE transaction -> $uri');
-
-    final response = await http.delete(uri, headers: _headers);
-    if (response.statusCode != 200 && response.statusCode != 204) {
-      throw Exception('Error al eliminar movimiento: ${response.statusCode}');
-    }
+    debugPrint('[ApiService] DELETE transaction in SQLite: $id');
+    await _dbHelper.deleteTransaction(id);
   }
 }

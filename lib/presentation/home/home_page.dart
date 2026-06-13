@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:financeflow_app/l10n/app_localizations.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/providers/auth_provider.dart';
@@ -21,7 +22,6 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    // Fetch transaction list from API on start
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<TransactionProvider>(context, listen: false).loadTransactions();
     });
@@ -34,35 +34,39 @@ class _HomePageState extends State<HomePage> {
   void _confirmDelete(String id) async {
     final themeProvider = Provider.of<ThemeProvider>(context, listen: false);
     final isDark = themeProvider.isDarkMode;
+    final l10n = AppLocalizations.of(context)!;
 
     final confirm = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.getCardBg(isDark),
-        title: Text(
-          'Eliminar movimiento',
-          style: TextStyle(color: AppColors.getTextPrimary(isDark), fontWeight: FontWeight.bold),
-        ),
-        content: Text(
-          '¿Estás seguro de que deseas borrar este registro? Esta acción no se puede deshacer.',
-          style: TextStyle(color: AppColors.getTextSecondary(isDark)),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar', style: TextStyle(color: Colors.grey)),
+      builder: (context) {
+        final dlgL10n = AppLocalizations.of(context)!;
+        return AlertDialog(
+          backgroundColor: AppColors.getCardBg(isDark),
+          title: Text(
+            dlgL10n.deleteConfirm,
+            style: TextStyle(color: AppColors.getTextPrimary(isDark), fontWeight: FontWeight.bold),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          content: Text(
+            dlgL10n.deleteConfirmDesc,
+            style: TextStyle(color: AppColors.getTextSecondary(isDark)),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(dlgL10n.cancel, style: const TextStyle(color: Colors.grey)),
             ),
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Eliminar'),
-          ),
-        ],
-      ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.redAccent,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(dlgL10n.delete),
+            ),
+          ],
+        );
+      },
     );
 
     if (confirm == true) {
@@ -71,8 +75,8 @@ class _HomePageState extends State<HomePage> {
         await Provider.of<TransactionProvider>(context, listen: false).deleteTransaction(id);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Movimiento eliminado correctamente.'),
+            SnackBar(
+              content: Text(l10n.movementDeleted),
               backgroundColor: Colors.green,
             ),
           );
@@ -81,7 +85,7 @@ class _HomePageState extends State<HomePage> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Error al eliminar: ${e.toString()}'),
+              content: Text('${l10n.errorDeleting}: ${e.toString()}'),
               backgroundColor: Colors.redAccent,
             ),
           );
@@ -92,6 +96,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final authProvider = Provider.of<AuthProvider>(context);
     final txProvider = Provider.of<TransactionProvider>(context);
     final themeProvider = Provider.of<ThemeProvider>(context);
@@ -100,12 +105,10 @@ class _HomePageState extends State<HomePage> {
     final user = authProvider.currentUser;
     final userId = user?.id ?? '';
 
-    // Calculate dynamic values
     final totalIncome = txProvider.getTotalIncome(userId);
     final totalExpense = txProvider.getTotalExpense(userId);
     final totalBalance = txProvider.getTotalBalance(userId);
 
-    // Get last 5 transactions for recent preview
     final userTxs = txProvider.getFilteredTransactions(userId);
     final recentTxs = userTxs.take(5).toList();
 
@@ -115,7 +118,7 @@ class _HomePageState extends State<HomePage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         title: Text(
-          'FinanceFlow',
+          l10n.appTitle,
           style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.getTextPrimary(isDark)),
         ),
         iconTheme: IconThemeData(color: AppColors.getTextPrimary(isDark)),
@@ -136,7 +139,7 @@ class _HomePageState extends State<HomePage> {
         color: AppColors.getPrimary(isDark),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.only(bottom: 80.0), // Padding to avoid overlap with FAB
+          padding: const EdgeInsets.only(bottom: 80.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -147,7 +150,7 @@ class _HomePageState extends State<HomePage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Hola,',
+                      l10n.hello,
                       style: TextStyle(
                         fontSize: 15,
                         color: AppColors.getTextSecondary(isDark),
@@ -186,7 +189,7 @@ class _HomePageState extends State<HomePage> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Movimientos Recientes',
+                      l10n.recentMovements,
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -200,7 +203,7 @@ class _HomePageState extends State<HomePage> {
                           Navigator.pushNamed(context, AppRouter.transactions);
                         },
                         child: Text(
-                          'Ver todos',
+                          l10n.viewAll,
                           style: TextStyle(
                             color: AppColors.getSecondary(isDark),
                             fontWeight: FontWeight.bold,
@@ -221,14 +224,11 @@ class _HomePageState extends State<HomePage> {
                   ),
                 )
               else if (userTxs.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.only(top: 20.0),
-                  child: EmptyState(
-                    message: 'Comienza a registrar tus ingresos y gastos presionando el botón "+" de la esquina inferior.',
-                  ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 20.0),
+                  child: EmptyState(message: l10n.startRecording),
                 )
               else ...[
-                // List of items
                 ListView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),

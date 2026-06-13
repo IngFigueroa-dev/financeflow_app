@@ -69,7 +69,7 @@ class TransactionProvider extends ChangeNotifier {
     return _getUserTransactions(currentUserId)
         .where((t) => t.isIncome)
         .fold(0.0, (sum, t) => sum + t.amount);
-  }
+  }  //fold es como un acumulador
 
   double getTotalExpense(String currentUserId) {
     return _getUserTransactions(currentUserId)

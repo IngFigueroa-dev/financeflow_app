@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
+import 'package:financeflow_app/l10n/app_localizations.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_styles.dart';
@@ -41,6 +42,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final authProvider = Provider.of<AuthProvider>(context);
     final txProvider = Provider.of<TransactionProvider>(context);
     final themeProvider = Provider.of<ThemeProvider>(context);
@@ -76,7 +78,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         title: Text(
-          'Estadísticas',
+          l10n.statistics,
           style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.getTextPrimary(isDark)),
         ),
         iconTheme: IconThemeData(color: AppColors.getTextPrimary(isDark)),
@@ -94,7 +96,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
                     children: [
                       Expanded(
                         child: _buildSummaryCard(
-                          title: 'Ingresos',
+                          title: l10n.totalIncome,
                           value: currencyFormatter.format(totalIncome),
                           color: Colors.greenAccent,
                           icon: Icons.arrow_downward_rounded,
@@ -104,7 +106,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: _buildSummaryCard(
-                          title: 'Gastos',
+                          title: l10n.totalExpense,
                           value: currencyFormatter.format(totalExpense),
                           color: Colors.redAccent,
                           icon: Icons.arrow_upward_rounded,
@@ -115,7 +117,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
                   ),
                   const SizedBox(height: 12),
                   _buildSummaryCard(
-                    title: 'Balance Actual',
+                    title: l10n.currentBalance,
                     value: (totalBalance < 0 ? '-' : '') + currencyFormatter.format(totalBalance.abs()),
                     color: totalBalance >= 0 ? (isDark ? Colors.white : Colors.black87) : Colors.redAccent,
                     icon: Icons.account_balance_wallet_outlined,
@@ -125,7 +127,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
 
                   // Calendar Section
                   Text(
-                    'Calendario de Movimientos',
+                    l10n.calendarMovements,
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -134,12 +136,12 @@ class _StatisticsPageState extends State<StatisticsPage> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  _buildCalendarSection(userId, txProvider, currencyFormatter, isDark),
+                  _buildCalendarSection(context, userId, txProvider, currencyFormatter, isDark),
                   const SizedBox(height: 32),
 
                   // Bar Chart
                   Text(
-                    'Comparativa de Flujos',
+                    l10n.flowComparison,
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -153,14 +155,14 @@ class _StatisticsPageState extends State<StatisticsPage> {
                     padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
                     decoration: AppStyles.getCardDecoration(isDark),
                     child: BarChart(
-                      _getBarChartData(totalIncome, totalExpense, isDark),
+                      _getBarChartData(totalIncome, totalExpense, isDark, l10n),
                     ),
                   ),
                   const SizedBox(height: 32),
 
                   // Pie Chart
                   Text(
-                    'Gastos por Categoría',
+                    l10n.expenseByCategory,
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -173,12 +175,12 @@ class _StatisticsPageState extends State<StatisticsPage> {
                     padding: const EdgeInsets.all(20),
                     decoration: AppStyles.getCardDecoration(isDark),
                     child: categoryExpenses.isEmpty
-                        ? const Center(
+                        ? Center(
                             child: Padding(
-                              padding: EdgeInsets.symmetric(vertical: 24.0),
+                              padding: const EdgeInsets.symmetric(vertical: 24.0),
                               child: Text(
-                                'Registra gastos para ver el gráfico de torta.',
-                                style: TextStyle(color: Colors.white38),
+                                l10n.noTransactionsDesc,
+                                style: const TextStyle(color: Colors.white38),
                               ),
                             ),
                           )
@@ -225,7 +227,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
+              color: color.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: Icon(icon, color: color, size: 20),
@@ -260,13 +262,14 @@ class _StatisticsPageState extends State<StatisticsPage> {
     );
   }
 
-  Widget _buildCalendarSection(String userId, TransactionProvider txProvider, NumberFormat formatter, bool isDark) {
+  Widget _buildCalendarSection(BuildContext context, String userId, TransactionProvider txProvider, NumberFormat formatter, bool isDark) {
+    final l10n = AppLocalizations.of(context)!;
     final transactions = txProvider.allTransactions.where((t) => t.userId == null || t.userId == userId).toList();
-    
+
     final year = _calendarMonth.year;
     final month = _calendarMonth.month;
     final monthName = DateFormat('MMMM yyyy', 'es').format(_calendarMonth);
-    
+
     final totalDays = _daysInMonth(_calendarMonth);
     final firstWeekday = _firstWeekdayOfMonth(_calendarMonth);
     final paddingSlots = firstWeekday - 1;
@@ -316,7 +319,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
             ],
           ),
           const SizedBox(height: 16),
-          
+
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
@@ -342,12 +345,10 @@ class _StatisticsPageState extends State<StatisticsPage> {
             ),
             itemBuilder: (context, index) {
               final dayNum = gridItems[index];
-              if (dayNum == null) {
-                return const SizedBox.shrink();
-              }
+              if (dayNum == null) return const SizedBox.shrink();
 
               final cellDate = DateTime(year, month, dayNum);
-              
+
               final dayTxs = transactions.where((t) {
                 if (t.createdAt == null) return false;
                 return t.createdAt!.year == cellDate.year &&
@@ -357,7 +358,6 @@ class _StatisticsPageState extends State<StatisticsPage> {
 
               final dayIncome = dayTxs.where((t) => t.isIncome).fold(0.0, (sum, t) => sum + t.amount);
               final dayExpense = dayTxs.where((t) => t.isExpense).fold(0.0, (sum, t) => sum + t.amount);
-
               final hasActivity = dayTxs.isNotEmpty;
               final netResult = dayIncome - dayExpense;
 
@@ -365,19 +365,21 @@ class _StatisticsPageState extends State<StatisticsPage> {
               Border? cellBorder;
               if (hasActivity) {
                 if (netResult > 0) {
-                  cellBg = Colors.greenAccent.withOpacity(0.12);
-                  cellBorder = Border.all(color: Colors.greenAccent.withOpacity(0.4), width: 1);
+                  cellBg = Colors.greenAccent.withValues(alpha: 0.12);
+                  cellBorder = Border.all(color: Colors.greenAccent.withValues(alpha: 0.4), width: 1);
                 } else if (netResult < 0) {
-                  cellBg = Colors.redAccent.withOpacity(0.12);
-                  cellBorder = Border.all(color: Colors.redAccent.withOpacity(0.4), width: 1);
+                  cellBg = Colors.redAccent.withValues(alpha: 0.12);
+                  cellBorder = Border.all(color: Colors.redAccent.withValues(alpha: 0.4), width: 1);
                 } else {
-                  cellBg = AppColors.getPrimary(isDark).withOpacity(0.12);
-                  cellBorder = Border.all(color: AppColors.getSecondary(isDark).withOpacity(0.4), width: 1);
+                  cellBg = AppColors.getPrimary(isDark).withValues(alpha: 0.12);
+                  cellBorder = Border.all(color: AppColors.getSecondary(isDark).withValues(alpha: 0.4), width: 1);
                 }
               }
 
               final today = DateTime.now();
-              final isToday = cellDate.year == today.year && cellDate.month == today.month && cellDate.day == today.day;
+              final isToday = cellDate.year == today.year &&
+                  cellDate.month == today.month &&
+                  cellDate.day == today.day;
               if (isToday) {
                 cellBorder = Border.all(color: AppColors.getPrimary(isDark), width: 1.8);
               }
@@ -385,12 +387,14 @@ class _StatisticsPageState extends State<StatisticsPage> {
               return GestureDetector(
                 onTap: () {
                   if (hasActivity) {
-                    _showDayTransactionsSheet(context, cellDate, dayTxs, formatter, isDark);
+                    _showDayTransactionsSheet(context, cellDate, dayTxs, formatter, isDark, l10n);
                   }
                 },
                 child: Container(
                   decoration: BoxDecoration(
-                    color: cellBg ?? (isDark ? const Color(0xFF0F172A).withOpacity(0.4) : Colors.black.withOpacity(0.02)),
+                    color: cellBg ?? (isDark
+                        ? const Color(0xFF0F172A).withValues(alpha: 0.4)
+                        : Colors.black.withValues(alpha: 0.02)),
                     borderRadius: BorderRadius.circular(10),
                     border: cellBorder,
                   ),
@@ -441,9 +445,16 @@ class _StatisticsPageState extends State<StatisticsPage> {
     );
   }
 
-  void _showDayTransactionsSheet(BuildContext context, DateTime date, List<TransactionModel> txs, NumberFormat formatter, bool isDark) {
+  void _showDayTransactionsSheet(
+    BuildContext context,
+    DateTime date,
+    List<TransactionModel> txs,
+    NumberFormat formatter,
+    bool isDark,
+    AppLocalizations l10n,
+  ) {
     final dateStr = DateFormat('dd MMMM yyyy', 'es').format(date);
-    
+
     showModalBottomSheet(
       context: context,
       backgroundColor: AppColors.getCardBg(isDark),
@@ -461,7 +472,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Movimientos del $dateStr',
+                    l10n.dayMovements(dateStr),
                     style: TextStyle(
                       color: AppColors.getTextPrimary(isDark),
                       fontSize: 16,
@@ -489,7 +500,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
                       leading: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: color.withOpacity(0.1),
+                          color: color.withValues(alpha: 0.1),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
@@ -500,7 +511,11 @@ class _StatisticsPageState extends State<StatisticsPage> {
                       ),
                       title: Text(
                         tx.title,
-                        style: TextStyle(color: AppColors.getTextPrimary(isDark), fontWeight: FontWeight.w600, fontSize: 14),
+                        style: TextStyle(
+                          color: AppColors.getTextPrimary(isDark),
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
                       ),
                       subtitle: Text(
                         tx.category,
@@ -521,7 +536,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
     );
   }
 
-  BarChartData _getBarChartData(double totalIncome, double totalExpense, bool isDark) {
+  BarChartData _getBarChartData(double totalIncome, double totalExpense, bool isDark, AppLocalizations l10n) {
     final maxVal = (totalIncome > totalExpense ? totalIncome : totalExpense) * 1.15;
     final yLimit = maxVal > 0 ? maxVal : 1000.0;
 
@@ -537,14 +552,18 @@ class _StatisticsPageState extends State<StatisticsPage> {
           sideTitles: SideTitles(
             showTitles: true,
             getTitlesWidget: (double value, TitleMeta meta) {
-              final style = TextStyle(color: AppColors.getTextSecondary(isDark), fontWeight: FontWeight.bold, fontSize: 13);
+              final style = TextStyle(
+                color: AppColors.getTextSecondary(isDark),
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+              );
               Widget text;
               switch (value.toInt()) {
                 case 0:
-                  text = Text('Ingresos', style: style);
+                  text = Text(l10n.totalIncome, style: style);
                   break;
                 case 1:
-                  text = Text('Gastos', style: style);
+                  text = Text(l10n.totalExpense, style: style);
                   break;
                 default:
                   text = const Text('');
@@ -570,7 +589,13 @@ class _StatisticsPageState extends State<StatisticsPage> {
               } else {
                 text = value.toStringAsFixed(0);
               }
-              return Text(text, style: TextStyle(color: AppColors.getTextSecondary(isDark).withOpacity(0.5), fontSize: 10));
+              return Text(
+                text,
+                style: TextStyle(
+                  color: AppColors.getTextSecondary(isDark).withValues(alpha: 0.5),
+                  fontSize: 10,
+                ),
+              );
             },
           ),
         ),
@@ -617,7 +642,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
     categoryExpenses.forEach((category, value) {
       final color = colors[index % colors.length];
       final percentage = totalExpenses > 0 ? (value / totalExpenses) * 100 : 0.0;
-      
+
       sections.add(
         PieChartSectionData(
           color: color,
@@ -680,7 +705,7 @@ class _WeekdayHeader extends StatelessWidget {
         day,
         textAlign: TextAlign.center,
         style: TextStyle(
-          color: AppColors.getTextSecondary(isDark).withOpacity(0.5),
+          color: AppColors.getTextSecondary(isDark).withValues(alpha: 0.5),
           fontWeight: FontWeight.bold,
           fontSize: 12,
         ),

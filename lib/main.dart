@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:financeflow_app/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
@@ -7,6 +9,7 @@ import 'core/router/app_router.dart';
 import 'data/services/session_service.dart';
 import 'data/services/api_service.dart';
 import 'data/providers/theme_provider.dart';
+import 'data/providers/locale_provider.dart';
 import 'data/providers/auth_provider.dart';
 import 'data/providers/transaction_provider.dart';
 import 'presentation/auth/login/login_page.dart';
@@ -14,10 +17,11 @@ import 'presentation/home/home_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // Initialize date formatting for Colombian locale ('es_CO')
   await initializeDateFormatting('es_CO', null);
-  
+  await initializeDateFormatting('en_US', null);
+
   runApp(const MyApp());
 }
 
@@ -36,6 +40,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider<ThemeProvider>(
           create: (context) => ThemeProvider(),
         ),
+        ChangeNotifierProvider<LocaleProvider>(
+          create: (context) => LocaleProvider(),
+        ),
         ChangeNotifierProvider<AuthProvider>(
           create: (context) => AuthProvider(apiService, sessionService)..checkSession(),
         ),
@@ -43,14 +50,25 @@ class MyApp extends StatelessWidget {
           create: (context) => TransactionProvider(apiService),
         ),
       ],
-      child: Consumer<ThemeProvider>(
-        builder: (context, themeProvider, child) {
+      child: Consumer2<ThemeProvider, LocaleProvider>(
+        builder: (context, themeProvider, localeProvider, child) {
           return MaterialApp(
             title: 'FinanceFlow',
             debugShowCheckedModeBanner: false,
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
             themeMode: themeProvider.isDarkMode ? ThemeMode.dark : ThemeMode.light,
+            locale: localeProvider.locale,
+            supportedLocales: const [
+              Locale('es'),
+              Locale('en'),
+            ],
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
             home: const AuthGate(),
             routes: AppRouter.routes,
           );

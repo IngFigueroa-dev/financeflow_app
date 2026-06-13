@@ -24,7 +24,7 @@ class EmptyState extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: theme.cardColor.withOpacity(isDark ? 0.5 : 0.8),
+                color: theme.cardColor.withValues(alpha: isDark ? 0.5 : 0.8),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -39,7 +39,7 @@ class EmptyState extends StatelessWidget {
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: theme.textTheme.bodyLarge?.color?.withOpacity(0.9),
+                color: theme.textTheme.bodyLarge?.color?.withValues(alpha: 0.9),
                 letterSpacing: 0.5,
               ),
             ),
@@ -49,7 +49,7 @@ class EmptyState extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
-                color: theme.textTheme.bodyMedium?.color?.withOpacity(0.6),
+                color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.6),
                 height: 1.4,
               ),
             ),

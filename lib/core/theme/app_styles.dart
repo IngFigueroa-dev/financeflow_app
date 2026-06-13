@@ -80,11 +80,11 @@ class AppStyles {
       color: AppColors.getCardBg(isDark),
       borderRadius: BorderRadius.circular(radius),
       border: Border.all(
-        color: isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.03),
+        color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.03),
       ),
       boxShadow: [
         BoxShadow(
-          color: Colors.black.withOpacity(isDark ? 0.2 : 0.05),
+          color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.05),
           blurRadius: 10,
           offset: const Offset(0, 4),
         )
@@ -99,12 +99,12 @@ class AppStyles {
     Widget? prefixIcon,
     Widget? suffixIcon,
   }) {
-    final fillColor = isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.03);
-    final borderSideColor = isDark ? Colors.white.withOpacity(0.1) : Colors.black.withOpacity(0.08);
+    final fillColor = isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03);
+    final borderSideColor = isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.08);
 
     return InputDecoration(
       labelText: labelText,
-      labelStyle: TextStyle(color: isDark ? Colors.white.withOpacity(0.6) : Colors.black.withOpacity(0.5)),
+      labelStyle: TextStyle(color: isDark ? Colors.white.withValues(alpha: 0.6) : Colors.black.withValues(alpha: 0.5)),
       prefixIcon: prefixIcon,
       suffixIcon: suffixIcon,
       filled: true,

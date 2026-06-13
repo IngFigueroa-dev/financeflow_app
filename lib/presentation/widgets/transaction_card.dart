@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:intl/intl.dart';
+import 'package:financeflow_app/l10n/app_localizations.dart';
 import '../../data/models/transaction_model.dart';
 
 class TransactionCard extends StatelessWidget {
@@ -52,9 +53,7 @@ class TransactionCard extends StatelessWidget {
   }
 
   Color _getCategoryColor(String category, String type) {
-    if (type == 'income') {
-      return Colors.greenAccent;
-    }
+    if (type == 'income') return Colors.greenAccent;
     final cat = category.toLowerCase().trim();
     if (cat.contains('comida')) return Colors.orangeAccent;
     if (cat.contains('transporte')) return Colors.blueAccent;
@@ -66,6 +65,7 @@ class TransactionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -85,10 +85,10 @@ class TransactionCard extends StatelessWidget {
         ? (isDark ? Colors.greenAccent : const Color(0xFF16A34A))
         : (isDark ? Colors.redAccent : const Color(0xFFDC2626));
     final sign = isIncome ? '+' : '-';
-    
+
     Color iconColor = _getCategoryColor(transaction.category, transaction.type);
     if (!isDark && transaction.type == 'expense') {
-      iconColor = iconColor.withBlue(100).withRed(40); 
+      iconColor = iconColor.withBlue(100).withRed(40);
     }
 
     final iconData = _getCategoryIcon(transaction.category, transaction.type);
@@ -99,12 +99,12 @@ class TransactionCard extends StatelessWidget {
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isDark ? Colors.white.withOpacity(0.03) : Colors.black.withOpacity(0.05),
+          color: isDark ? Colors.white.withValues(alpha: 0.03) : Colors.black.withValues(alpha: 0.05),
           width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.1 : 0.04),
+            color: Colors.black.withValues(alpha: isDark ? 0.1 : 0.04),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -120,17 +120,17 @@ class TransactionCard extends StatelessWidget {
             children: [
               SlidableAction(
                 onPressed: (context) => onEdit(),
-                backgroundColor: const Color(0xFF3B82F6), // Azul
+                backgroundColor: const Color(0xFF3B82F6),
                 foregroundColor: Colors.white,
                 icon: Icons.edit_rounded,
-                label: 'Editar',
+                label: l10n.edit,       // ← antes: 'Editar'
               ),
               SlidableAction(
                 onPressed: (context) => onDelete(),
-                backgroundColor: const Color(0xFFEF4444), // Rojo
+                backgroundColor: const Color(0xFFEF4444),
                 foregroundColor: Colors.white,
                 icon: Icons.delete_outline_rounded,
-                label: 'Eliminar',
+                label: l10n.delete,     // ← antes: 'Eliminar'
               ),
             ],
           ),
@@ -138,21 +138,15 @@ class TransactionCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
             child: Row(
               children: [
-                // Contenedor del icono
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: iconColor.withOpacity(isDark ? 0.12 : 0.1),
+                    color: iconColor.withValues(alpha: isDark ? 0.12 : 0.1),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
-                    iconData,
-                    color: iconColor,
-                    size: 24,
-                  ),
+                  child: Icon(iconData, color: iconColor, size: 24),
                 ),
                 const SizedBox(width: 14),
-                // Textos
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -173,14 +167,14 @@ class TransactionCard extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
-                              color: isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.04),
+                              color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.04),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               transaction.category,
                               style: TextStyle(
                                 fontSize: 10,
-                                color: theme.textTheme.bodyMedium?.color?.withOpacity(0.7),
+                                color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.7),
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -191,7 +185,7 @@ class TransactionCard extends StatelessWidget {
                               formattedDate,
                               style: TextStyle(
                                 fontSize: 10,
-                                color: theme.textTheme.bodyMedium?.color?.withOpacity(0.4),
+                                color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.4),
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -203,7 +197,6 @@ class TransactionCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                // Monto final
                 Text(
                   '$sign${currencyFormatter.format(transaction.amount)}',
                   style: TextStyle(
